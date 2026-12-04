@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "李四",
+    "label": "后端开发工程师",
+    "email": "lisi@example.com",
+    "phone": "139-0000-0000",
+    "url": "https://github.com/yourname",
+    "location": {
+      "city": "上海",
+      "countryCode": "CN"
+    }
+  },
+  "education": [
+    {
+      "institution": "XX 理工大学",
+      "area": "软件工程",
+      "studyType": "本科",
+      "startDate": "2021-09",
+      "endDate": "2025-06",
+      "score": "3.6 / 4.0"
+    }
+  ],
+  "work": [
+    {
+      "name": "XX 科技有限公司",
+      "position": "后端开发实习生",
+      "startDate": "2024-07",
+      "endDate": "2024-11",
+      "highlights": [
+        "梳理商品详情页 3 条高频慢 SQL 并补齐联合索引，引入 Redis 多级缓存，接口 P99 耗时由 480ms 降至 72ms",
+        "使用 RabbitMQ 异步解耦下单后积分核算与通知推送，补齐幂等校验，主链路吞吐量提升 2.1 倍"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "高并发校园秒杀与交易平台",
+      "roles": ["后端核心开发"],
+      "startDate": "2024-03",
+      "endDate": "2024-06",
+      "highlights": [
+        "基于 Redis Lua 脚本预扣库存 + MySQL 乐观锁解决高并发超卖",
+        "JMeter 500 并发压测稳定支撑 1,200+ QPS，P99 68ms，零超卖"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "后端与存储",
+      "keywords": ["Java", "Spring Boot", "MySQL", "Redis", "RabbitMQ", "Docker"]
+    }
+  ]
+}
