@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>中文简历 ATS + HR 6 秒投递前自检清单（20 项在线打分）</title>
+  <meta name="description" content="免费开源的中文简历 ATS 解析与 HR 6 秒初筛 20 项在线自检工具，支持实时打分、缺项清单导出与 A4 单栏可打印简历模板。" />
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --paper: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+    header {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 24px 26px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+    .sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .nav-links a {
+      color: var(--accent);
+      text-decoration: none;
+      background: var(--accent-soft);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    .nav-links a:hover { text-decoration: underline; }
+    .score-card {
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .score-main {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .score-num {
+      font-size: 32px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+    .score-meta { font-size: 13px; color: var(--muted); }
+    .bar-wrap {
+      flex: 1 1 200px;
+      min-width: 180px;
+    }
+    .bar-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+    .bar-label {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      font: inherit;
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 500;
+    }
+    button:hover { opacity: 0.92; }
+    section.group {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    .group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .group-head h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+    .group-count {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .item:hover { background: #f8fafc; }
+    .item input {
+      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+    }
+    .item.done .item-text {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    .item-text { font-size: 14px; }
+    .cta-box {
+      margin-top: 24px;
+      background: var(--ok-soft);
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 18px 22px;
+      font-size: 14px;
+    }
+    .cta-box strong { color: var(--ok); }
+    .cta-box a { color: var(--ok); font-weight: 600; }
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>中文简历 ATS + HR 6 秒投递前自检清单</h1>
+      <p class="sub">面向国内校招、实习、社招与转行求职者的 20 项投递前逐条核查工具，勾选状态自动保存在本地浏览器，不上传任何个人数据。</p>
+      <div class="nav-links">
+        <a href="./print-template.html">A4 单栏可在线编辑打印模板</a>
+        <a href="https://github.com/poetsc/chinese-resume-ats-checklist" target="_blank" rel="noopener">GitHub 源码与模板库</a>
+        <a href="https://gitee.com/sammiller/chinese-resume-ats-checklist" target="_blank" rel="noopener">Gitee 国内镜像</a>
+      </div>
+    </header>
+
+    <div class="score-card" aria-live="polite">
+      <div class="score-main">
+        <span class="score-num" id="scoreNum">0</span>
+        <span class="score-meta">/ 100 分（已通过 <span id="doneCount">0</span>/20 项）</span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+        <div class="bar-label" id="statusText">开始逐项自检，建议达到 85 分以上再投递。</div>
+      </div>
+      <div class="actions">
+        <button class="primary" type="button" id="copyTodoBtn">复制未通过项</button>
+        <button type="button" id="resetBtn">重置</button>
+      </div>
+    </div>
+
+    <main id="checklistRoot"></main>
+
+    <aside class="cta-box">
+      <strong>需要自动检测 PDF 排版与量化表达？</strong>
+      如果你已经写好简历，可以直接使用在线规则体检与 90+ 套无水印单栏 Word 模板：
+      <a href="https://prismresume.cn?utm_source=github_pages&utm_medium=checklist_tool" target="_blank" rel="noopener">棱镜简历 PrismResume</a>
+      （免费 10 秒规则排雷，无水印导出）。
+    </aside>
+
+    <footer>
+      MIT 开源 · <a href="https://github.com/poetsc/chinese-resume-ats-checklist" target="_blank" rel="noopener">poetsc/chinese-resume-ats-checklist</a>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const GROUPS = [
+      {
+        id: 'ats',
+        title: '一、ATS 解析与版式安全（6 项）',
+        items: [
+          '全文采用单栏排版，无双栏侧边栏、无大面积深色色块背景',
+          '未使用 Word 文本框拼接模块（文本框易导致解析顺序错乱）',
+          '未使用技能进度条 / 星级评分 / 雷达图展示技能',
+          '导出为文字可选中的 PDF（按 Ctrl/Cmd + A 复制到记事本，确认顺序正常无乱码）',
+          '应届生 / 3 年内社招严格控制在 1 页 A4，无最后两行溢出到第 2 页',
+          '字体、字号、行距、对齐全篇统一，页边距不小于 1.2cm'
+        ]
+      },
+      {
+        id: 'meta',
+        title: '二、基础信息与命名（4 项）',
+        items: [
+          '文件命名为 姓名-应聘岗位-学校或年限-手机号.pdf',
+          '联系方式包含手机号 + 常用邮箱（建议非纯数字 QQ 邮箱）+ 技术岗 GitHub / 作品集链接',
+          '去掉无关信息（身份证号、详细家庭住址；非国企/选调无需强调政治面貌）',
+          '求职意向与所投岗位名称一致（一岗一版，不拿同一份简历海投差异极大的岗位）'
+        ]
+      },
+      {
+        id: 'content',
+        title: '三、经历写法与含金量（7 项）',
+        items: [
+          '教育经历与实习/项目按时间倒序排列（最近的放最上面）',
+          '删除「课程设计 / 课设 / 大作业」等学生腔前缀，改写为真实业务项目名 + 角色',
+          '每段核心经历不超过 3–4 条要点，每条控制在 1.5–2 行内',
+          '每条要点包含「背景/痛点 → 具体动作 → 可验证结果」，少用「负责 / 参与 / 协助」',
+          '关键数据或技术词适度加粗（每段最多加粗 1–2 处，不整句加粗）',
+          '没上线数据的课程/个人项目，已补上本地压测指标、实验准确率、答辩排名或真实试用数',
+          '删掉「熟悉 Word/Excel」「性格开朗、学习能力强」等零区分度自我评价'
+        ]
+      },
+      {
+        id: 'detail',
+        title: '四、细节排雷（3 项）',
+        items: [
+          '专业术语大小写准确（JavaScript、TypeScript、MySQL、Spring Boot、Redis、Linux、Git）',
+          '时间格式全篇一致（统一用 2025.07 - 2025.10 或 2025/07 - 2025/10）',
+          '通读一遍确认 0 错别字、0 标点混用、无虚构夸大（确保面试被深挖能讲清细节）'
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'cn_resume_ats_checklist_v1';
+    let state = {};
+    try {
+      state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch {
+      state = {};
+    }
+
+    const root = document.getElementById('checklistRoot');
+    const scoreNum = document.getElementById('scoreNum');
+    const doneCount = document.getElementById('doneCount');
+    const barFill = document.getElementById('barFill');
+    const statusText = document.getElementById('statusText');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function render() {
+      root.innerHTML = '';
+      let total = 0;
+      let checked = 0;
+
+      GROUPS.forEach((group) => {
+        const sec = document.createElement('section');
+        sec.className = 'group';
+        let gChecked = 0;
+
+        const itemsHtml = document.createElement('div');
+        group.items.forEach((text, idx) => {
+          const key = `${group.id}_${idx}`;
+          const isDone = Boolean(state[key]);
+          total++;
+          if (isDone) {
+            checked++;
+            gChecked++;
+          }
+          const label = document.createElement('label');
+          label.className = 'item' + (isDone ? ' done' : '');
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = isDone;
+          cb.addEventListener('change', () => {
+            state[key] = cb.checked;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            render();
+          });
+          const span = document.createElement('span');
+          span.className = 'item-text';
+          span.textContent = text;
+          label.appendChild(cb);
+          label.appendChild(span);
+          itemsHtml.appendChild(label);
+        });
+
+        const head = document.createElement('div');
+        head.className = 'group-head';
+        head.innerHTML = `<h2>${group.title}</h2><span class="group-count">${gChecked}/${group.items.length}</span>`;
+        sec.appendChild(head);
+        sec.appendChild(itemsHtml);
+        root.appendChild(sec);
+      });
+
+      const score = Math.round((checked / total) * 100);
+      scoreNum.textContent = String(score);
+      doneCount.textContent = String(checked);
+      barFill.style.width = `${score}%`;
+
+      if (score >= 90) {
+        barFill.style.backgroundColor = '#047857';
+        scoreNum.style.color = '#047857';
+        statusText.textContent = '版式与内容风险极低，可以放心导出 PDF 投递。';
+      } else if (score >= 70) {
+        barFill.style.backgroundColor = '#1d4ed8';
+        scoreNum.style.color = '#1d4ed8';
+        statusText.textContent = '基础过关，建议把剩余缺项补齐后再投核心目标岗。';
+      } else {
+        barFill.style.backgroundColor = '#b45309';
+        scoreNum.style.color = '#b45309';
+        statusText.textContent = '仍有多项 ATS/HR 初筛风险，建议逐项修正后再投递。';
+      }
+    }
+
+    document.getElementById('copyTodoBtn').addEventListener('click', async () => {
+      const lines = ['# 简历投递前待修改清单', ''];
+      GROUPS.forEach((group) => {
+        const missing = group.items.filter((_, idx) => !state[`${group.id}_${idx}`]);
+        if (missing.length) {
+          lines.push(`## ${group.title}`);
+          missing.forEach((m) => lines.push(`- [ ] ${m}`));
+          lines.push('');
+        }
+      });
+      if (lines.length === 2) {
+        showToast('20 项已全部通过，无需修改！');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        showToast('已复制未通过项 Markdown 清单');
+      } catch {
+        showToast('复制失败，请手动允许剪贴板权限');
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state = {};
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+      showToast('已重置全部勾选');
+    });
+
+    render();
+  </script>
+</body>
+</html>

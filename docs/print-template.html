@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A4 单栏 ATS 友好简历模板（可直接编辑并打印为 PDF）</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm 14mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .toolbar a { color: #1d4ed8; text-decoration: none; }
+    .toolbar button {
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 20px auto 40px;
+      background: #ffffff;
+      padding: 12mm 14mm;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+    }
+    .header {
+      text-align: center;
+      border-bottom: 1.5px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .name {
+      margin: 0 0 4px;
+      font-size: 22px;
+      letter-spacing: 2px;
+    }
+    .contact {
+      margin: 0;
+      font-size: 12.5px;
+      color: #334155;
+    }
+    section {
+      margin-bottom: 12px;
+      page-break-inside: avoid;
+    }
+    h2 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      color: #0f172a;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 3px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .row-title { font-weight: 700; }
+    .row-time { font-size: 12.5px; color: #475569; white-space: nowrap; }
+    ul {
+      margin: 4px 0 6px;
+      padding-left: 18px;
+    }
+    li { margin-bottom: 3px; }
+    [contenteditable="true"]:focus {
+      outline: 1px dashed #2563eb;
+      background: #f8fafc;
+    }
+    @media print {
+      body { background: #ffffff; }
+      .toolbar { display: none; }
+      .page {
+        width: auto;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>
+      <strong>A4 单栏 ATS 简历模板</strong> · 直接点击下方文字即可在线修改，改完点右侧打印并选择「另存为 PDF」（取消勾选页眉页脚）。
+      · <a href="./index.html">返回 20 项 ATS 自检清单</a>
+    </div>
+    <button type="button" onclick="window.print()">打印 / 导出可选中 PDF</button>
+  </div>
+
+  <main class="page" contenteditable="true" spellcheck="false">
+    <div class="header">
+      <h1 class="name">张三</h1>
+      <p class="contact">求职意向：后端开发工程师（2026 届） ｜ 138-0000-0000 ｜ zhangsan@example.com ｜ github.com/yourname</p>
+    </div>
+
+    <section>
+      <h2>教育背景</h2>
+      <div class="row">
+        <span class="row-title">某某大学 · 软件工程（本科）</span>
+        <span class="row-time">2022.09 - 2026.06</span>
+      </div>
+      <ul>
+        <li>GPA 3.7/4.0（专业前 12%），主修数据结构与算法、操作系统、计算机网络、数据库系统原理。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>专业技能</h2>
+      <ul>
+        <li><strong>熟练掌握</strong>：Java / Go、MySQL（索引与事务优化）、Redis（缓存与分布式锁）、HTTP 与常用数据结构。</li>
+        <li><strong>熟悉使用</strong>：Spring Boot、RabbitMQ / Kafka、Docker、Linux 常用排障命令与 Git 协作流程。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>实习 / 项目经历</h2>
+
+      <div class="row">
+        <span class="row-title">校园二手交易平台 · 后端核心开发</span>
+        <span class="row-time">2025.03 - 2025.06</span>
+      </div>
+      <ul>
+        <li><strong>高并发防超卖</strong>：针对秒杀抢购并发超卖问题，基于 Redis Lua 脚本与数据库乐观锁重构库存扣减链路，消除并发脏写。</li>
+        <li><strong>异步削峰提速</strong>：引入 RabbitMQ 拆分下单与通知链路；JMeter 本地 500 并发压测下，下单接口 P99 耗时由 620ms 降至 85ms。</li>
+        <li><strong>慢查询治理</strong>：排查商品检索慢 SQL，重建联合索引并引入缓存空值保护，核心列表页查询耗时下降 68%。</li>
+      </ul>
+
+      <div class="row">
+        <span class="row-title">分布式日志检索与告警工具 · 独立开发</span>
+        <span class="row-time">2024.10 - 2025.01</span>
+      </div>
+      <ul>
+        <li><strong>痛点与架构</strong>：针对多节点排障翻日志耗时问题，基于 Go + SQLite FTS5 实现轻量日志聚合与关键字实时过滤。</li>
+        <li><strong>性能结果</strong>：支持单机每秒写入 1.2 万行日志，内存占用稳定在 80MB 以内，在学院实验室 6 台测试机持续运行 3 个月。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>校园实践与奖项</h2>
+      <div class="row">
+        <span class="row-title">全国大学生软件创新大赛 · 省二等奖</span>
+        <span class="row-time">2025.05</span>
+      </div>
+      <ul>
+        <li>负责服务端接口设计与压测脚本编写，统筹 3 人团队在 6 周内完成从原型到答辩演示交付。</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
