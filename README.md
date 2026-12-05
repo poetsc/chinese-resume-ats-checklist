@@ -5,6 +5,8 @@
 一套专为**国内校招、实习、社招与转行求职者**整理的 **ATS（简历筛选系统）+ HR 6 秒初筛** 实操避坑库：包含 20 条投递前自检清单、36 个高区分度 STAR 量化动词表、3 组真实前后改写对照，以及可直接复制的**单栏无花哨排版 Markdown / JSON 简历模板**。
 
 > 需要**免费 10 秒规则体检**或直接下载 **90+ 套无水印单栏 Word / PDF 简历模板**，可使用在线工具：[棱镜简历 PrismResume](https://prismresume.cn?utm_source=github&utm_medium=readme)（支持免费规则排雷、单栏模板免水印导出）。
+>
+> 国内访问较慢可使用 Gitee 镜像仓库：https://gitee.com/sammiller/chinese-resume-ats-checklist
 
 ---
 
@@ -80,6 +82,7 @@
 
 - **应届生 / 无大厂实习通用单栏模板（Markdown）**：[templates/single-column-grad-resume.md](templates/single-column-grad-resume.md)
 - **程序员 / 研发岗单栏模板（Markdown）**：[templates/single-column-dev-resume.md](templates/single-column-dev-resume.md)
+- **产品经理 / 增长岗单栏模板（Markdown）**：[templates/single-column-pm-resume.md](templates/single-column-pm-resume.md)
 - **JSON Resume 中文结构化模板**：[templates/ats-resume-schema.json](templates/ats-resume-schema.json)
 
 如果你习惯直接用 Word / PDF 排版，也可以在 [棱镜简历（prismresume.cn）](https://prismresume.cn?utm_source=github&utm_medium=templates) 免费选用 **90+ 套单栏无水印模板** 并做 10 秒规则排雷。
