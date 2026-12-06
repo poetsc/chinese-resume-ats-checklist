@@ -7,6 +7,7 @@
 > 需要**免费 10 秒规则体检**或直接下载 **90+ 套无水印单栏 Word / PDF 简历模板**，可使用在线工具：[棱镜简历 PrismResume](https://prismresume.cn?utm_source=github&utm_medium=readme)（支持免费规则排雷、单栏模板免水印导出）。
 >
 > - **在线 20 项 ATS 交互自检打分工具（免安装）**：https://poetsc.github.io/chinese-resume-ats-checklist/
+> - **在线项目经历 STAR 量化一键体检器（空洞动词/数字缺失检测）**：https://poetsc.github.io/chinese-resume-ats-checklist/bullet-checker.html
 > - **A4 单栏可在线编辑打印 PDF 模板**：https://poetsc.github.io/chinese-resume-ats-checklist/print-template.html
 > - **Gitee 国内镜像仓库**：https://gitee.com/sammiller/chinese-resume-ats-checklist
 

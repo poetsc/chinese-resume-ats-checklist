@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>简历项目经历 STAR 量化一键体检器 — 空洞动词与数据缺失在线检测</title>
+  <meta name="description" content="免费开源的中文简历项目经历在线体检工具：自动标出负责/参与/协助等空洞动词、检测量化数据缺失、学生腔表达、专业词大小写与单条字数，浏览器本地运行不上传数据。" />
+  <link rel="canonical" href="https://poetsc.github.io/chinese-resume-ats-checklist/bullet-checker.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="简历项目经历 STAR 量化一键体检器" />
+  <meta property="og:description" content="粘贴项目经历，1 秒标出空洞动词、缺少数字量化、学生腔与大小写问题，附 36 个 STAR 强动词一键复制。" />
+  <meta property="og:url" content="https://poetsc.github.io/chinese-resume-ats-checklist/bullet-checker.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "简历项目经历 STAR 量化一键体检器",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+    "url": "https://poetsc.github.io/chinese-resume-ats-checklist/bullet-checker.html",
+    "description": "纯前端浏览器本地运行的简历项目经历诊断工具，自动检测空洞动词、量化数据缺失、学生腔与技术名词大小写。"
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --paper: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+    header {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 24px 26px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+    .sub {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .nav-links a {
+      color: var(--accent);
+      text-decoration: none;
+      background: var(--accent-soft);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    .nav-links a:hover { text-decoration: underline; }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .sample-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button:hover { background: #f8fafc; border-color: #cbd5e1; }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+    button.primary:hover { background: #1e40af; }
+    textarea {
+      width: 100%;
+      min-height: 168px;
+      padding: 14px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--ink);
+      background: #fcfcfb;
+      resize: vertical;
+    }
+    textarea:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--accent);
+      background: #fff;
+    }
+    .hint {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val {
+      font-size: 26px;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-val.ok { color: var(--ok); }
+    .stat-val.warn { color: var(--warn); }
+    .stat-val.danger { color: var(--danger); }
+    .bullet-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #fcfcfb;
+    }
+    .bullet-item:last-child { margin-bottom: 0; }
+    .bullet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); }
+    .bullet-text {
+      font-size: 14px;
+      margin: 0 0 10px;
+      word-break: break-word;
+    }
+    mark.hl-weak {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 1px 4px;
+      border-radius: 4px;
+      text-decoration: line-through;
+    }
+    mark.hl-fluff {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    mark.hl-metric {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .issues {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .issues li {
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+    .issues li.err { background: var(--danger-soft); color: var(--danger); }
+    .issues li.wrn { background: var(--warn-soft); color: var(--warn); }
+    .issues li.ok { background: var(--ok-soft); color: var(--ok); }
+    .verb-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .verb-group {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 12px 14px;
+      background: #fcfcfb;
+    }
+    .verb-group h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .verb-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .verb-pill {
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid #dbeafe;
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .verb-pill:hover { background: #dbeafe; }
+    .cta-box {
+      margin-top: 22px;
+      background: var(--ok-soft);
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 18px 22px;
+      font-size: 14px;
+    }
+    .cta-box strong { color: var(--ok); }
+    .cta-box a { color: var(--ok); font-weight: 600; }
+    footer {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>简历项目经历 STAR 量化一键体检器</h1>
+      <p class="sub">粘贴你的简历项目/实习经历（每行一条），浏览器本地 1 秒检测「空洞动词、缺少量化数字、学生腔、技术词大小写与字数」，完全离线计算，不上传任何个人简历内容。</p>
+      <div class="nav-links">
+        <a href="./index.html">← 20 项 ATS 自检打分</a>
+        <a href="./print-template.html">A4 单栏可打印简历模板</a>
+        <a href="https://github.com/poetsc/chinese-resume-ats-checklist" target="_blank" rel="noopener">GitHub 源码</a>
+        <a href="https://gitee.com/sammiller/chinese-resume-ats-checklist" target="_blank" rel="noopener">Gitee 国内镜像</a>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">1. 粘贴项目经历（每行一条）</h2>
+        <div class="sample-row">
+          <button type="button" data-sample="dev">填入研发反面示例</button>
+          <button type="button" data-sample="pm">填入运营/产品示例</button>
+          <button type="button" data-sample="good">填入改写后高分示例</button>
+          <button type="button" id="clearBtn">清空</button>
+        </div>
+      </div>
+      <textarea id="inputArea" placeholder="例如：&#10;负责校园电商课程设计，使用 springboot 和 mysql 参与开发了登录和商品增删改查功能，学到了很多后端知识。&#10;协助产品经理整理每周需求文档，配合开发跟进上线进度，极大提升了团队效率。"></textarea>
+      <div class="hint">
+        <span>提示：红底删除线 = 空洞动词；黄底 = 学生腔/主观废话；绿底 = 已识别的量化数据。</span>
+        <button type="button" class="primary" id="copyReportBtn">复制 Markdown 体检报告</button>
+      </div>
+    </section>
+
+    <section class="summary-bar" aria-live="polite">
+      <div class="stat">
+        <div class="stat-label">STAR 量化得分</div>
+        <div class="stat-val" id="avgScore">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">已检测经历条数</div>
+        <div class="stat-val" id="lineCount">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">空洞动词命中</div>
+        <div class="stat-val" id="weakCount">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">缺少量化数字</div>
+        <div class="stat-val" id="noMetricCount">0</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">2. 逐条诊断结果与改写建议</h2>
+      </div>
+      <div id="resultRoot">
+        <p style="color: var(--muted); font-size: 14px; margin: 0;">在上方粘贴项目经历，或点击右上角「填入示例」立刻查看诊断效果。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">3. 36 个 STAR 强动词速查（点击即可复制）</h2>
+      </div>
+      <div class="verb-groups" id="verbRoot"></div>
+    </section>
+
+    <aside class="cta-box">
+      <strong>想直接做整份 PDF 简历规则排雷？</strong>
+      如果你已经写好完整简历，需要一次性检测双栏解析、字号行距与 90+ 套无水印单栏 Word/PDF 模板，可以使用：
+      <a href="https://prismresume.cn?utm_source=github_pages&utm_medium=bullet_checker" target="_blank" rel="noopener">棱镜简历 PrismResume</a>
+      （免费 10 秒规则体检，支持无水印导出）。
+    </aside>
+
+    <footer>
+      MIT 开源 · <a href="https://github.com/poetsc/chinese-resume-ats-checklist" target="_blank" rel="noopener">poetsc/chinese-resume-ats-checklist</a>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const WEAK_VERBS = [
+      "负责", "参与", "协助", "配合", "帮助", "进行了", "完成了",
+      "做了", "写了", "熟悉", "了解", "学习了", "掌握了"
+    ];
+
+    const FLUFF_WORDS = [
+      "课程设计", "大作业", "学到了很多", "收获很大", "锻炼了",
+      "极大提升", "显著改善", "获得了好评", "深受好评", "很好", "非常"
+    ];
+
+    const CASE_RULES = [
+      { wrong: /\bmysql\b/g, right: "MySQL" },
+      { wrong: /\bredis\b/g, right: "Redis" },
+      { wrong: /\bjavascript\b/g, right: "JavaScript" },
+      { wrong: /\btypescript\b/g, right: "TypeScript" },
+      { wrong: /\bspring\s?boot\b/g, right: "Spring Boot" },
+      { wrong: /\bpython\b/g, right: "Python" },
+      { wrong: /\bgithub\b/g, right: "GitHub" },
+      { wrong: /\bdocker\b/g, right: "Docker" },
+      { wrong: /\blinux\b/g, right: "Linux" },
+      { wrong: /\breact\b/g, right: "React" },
+      { wrong: /\bvue\b/g, right: "Vue" },
+      { wrong: /\bnginx\b/g, right: "Nginx" },
+      { wrong: /\bkafka\b/g, right: "Kafka" },
+      { wrong: /\bsql\b/g, right: "SQL" }
+    ];
+
+    const METRIC_RE = /(\d+(?:\.\d+)?\s*(?:%|％|倍|万|千|百|亿|ms|s|秒|分钟|小时|天|周|月|人|家|篇|条|次|套|个|组|并发|QPS|RT|TPS|GB|MB|KB|PV|UV|DAU|MAU|GMV|ROI|Top\s*\d+|TOP\s*\d+|P9[059]))|(Top\s*\d+|TOP\s*\d+|P9[059])/gi;
+
+    const VERB_GROUPS = [
+      { title: "架构与开发", verbs: ["主导设计", "重构", "搭建", "封装", "落地", "治理"] },
+      { title: "性能与排障", verbs: ["定位", "排查", "压测", "削峰", "降本", "提速"] },
+      { title: "产品与增长", verbs: ["拆解", "验证", "迭代", "拉新", "促活", "转化"] },
+      { title: "数据与分析", verbs: ["清洗", "建模", "归因", "复盘", "监控", "预警"] },
+      { title: "协作与推进", verbs: ["推动", "统筹", "串联", "对齐", "沉淀", "规范"] },
+      { title: "研究与实验", verbs: ["复现", "对比", "消融", "调优", "评估", "验证"] }
+    ];
+
+    const SAMPLES = {
+      dev: [
+        "负责校园电商课程设计，使用 springboot 和 mysql 参与开发了用户登录和商品增删改查，学到了很多后端知识。",
+        "协助导师完成了后端接口维护和日常 bug 修复，配合前端联调，获得了好评。",
+        "熟悉 redis 和 docker，参与了大作业的部署工作。"
+      ].join("\n"),
+      pm: [
+        "负责学院公众号日常运营，参与撰写推文和活动宣传，极大提升了同学们的关注度。",
+        "协助项目经理整理每周报表、对接供应商并配合安排会议，锻炼了沟通能力。"
+      ].join("\n"),
+      good: [
+        "针对秒杀场景库存超卖问题，基于 Redis Lua 脚本 + 乐观锁重构扣减链路并通过 RabbitMQ 削峰，JMeter 500 并发压测下接口 P99 耗时由 620ms 降至 85ms，实现零超卖。",
+        "针对迎新季推文打开率低（< 8%）问题，重构「新生避坑清单」选题并统一首图模板，单月产出 12 篇内容，平均打开率提升至 19.4%，带动社群 3 天新增 480+ 人。"
+      ].join("\n")
+    };
+
+    const inputArea = document.getElementById("inputArea");
+    const resultRoot = document.getElementById("resultRoot");
+    const avgScoreEl = document.getElementById("avgScore");
+    const lineCountEl = document.getElementById("lineCount");
+    const weakCountEl = document.getElementById("weakCount");
+    const noMetricCountEl = document.getElementById("noMetricCount");
+    const toastEl = document.getElementById("toast");
+
+    let lastReport = [];
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function analyzeLine(raw) {
+      const text = raw.replace(/^[\s•·\-*\d.、]+/, "").trim();
+      const weakHits = WEAK_VERBS.filter((v) => text.includes(v));
+      const fluffHits = FLUFF_WORDS.filter((w) => text.includes(w));
+      const metricMatches = text.match(METRIC_RE) || [];
+      const hasMetric = metricMatches.length > 0;
+      const caseFixes = [];
+      for (const rule of CASE_RULES) {
+        if (rule.wrong.test(text)) {
+          caseFixes.push(rule.right);
+        }
+        rule.wrong.lastIndex = 0;
+      }
+
+      let score = 100;
+      const issues = [];
+
+      if (weakHits.length > 0) {
+        score -= Math.min(35, weakHits.length * 15);
+        issues.push({
+          type: "err",
+          msg: `命中空洞动词「${weakHits.join(" / ")}」→ 建议换为强行动动词（如：主导、重构、搭建、拆解、推动），写清你具体动了什么。`
+        });
+      }
+      if (!hasMetric) {
+        score -= 30;
+        issues.push({
+          type: "err",
+          msg: "缺少可验证的量化数字 → 补上规模/前后对比/耗时/百分比；没上线业务数据时可用「本地压测 QPS/RT、产出篇数、提速前后耗时」替代。"
+        });
+      }
+      if (fluffHits.length > 0) {
+        score -= Math.min(25, fluffHits.length * 12);
+        issues.push({
+          type: "wrn",
+          msg: `包含学生腔或主观形容词「${fluffHits.join(" / ")}」→ 删掉自我评价，改成「具体卡点 + 动作 + 客观结果」。`
+        });
+      }
+      if (caseFixes.length > 0) {
+        score -= 10;
+        issues.push({
+          type: "wrn",
+          msg: `技术名词大小写建议规范为：${caseFixes.join("、")}（避免 ATS 关键词或技术面试官扣分）。`
+        });
+      }
+      if (text.length < 18) {
+        score -= 15;
+        issues.push({
+          type: "wrn",
+          msg: `单条仅 ${text.length} 字，信息过少 → 按「背景痛点 + 核心动作 + 量化结果」补齐到 35–65 字。`
+        });
+      } else if (text.length > 85) {
+        score -= 8;
+        issues.push({
+          type: "wrn",
+          msg: `单条达 ${text.length} 字，在 A4 单栏里易超过 3 行 → 建议删减修饰词或拆成 2 条要点，方便 HR 6 秒扫读。`
+        });
+      }
+
+      score = Math.max(0, score);
+      if (issues.length === 0) {
+        issues.push({
+          type: "ok",
+          msg: "结构扎实：无空洞动词、包含可验证量化结果、长度适中，可直接用于正式简历。"
+        });
+      }
+
+      let highlighted = escapeHtml(text);
+      for (const v of weakHits) {
+        highlighted = highlighted.split(escapeHtml(v)).join(`<mark class="hl-weak">${escapeHtml(v)}</mark>`);
+      }
+      for (const w of fluffHits) {
+        highlighted = highlighted.split(escapeHtml(w)).join(`<mark class="hl-fluff">${escapeHtml(w)}</mark>`);
+      }
+      highlighted = highlighted.replace(METRIC_RE, (m) => `<mark class="hl-metric">${m}</mark>`);
+
+      return { text, score, weakHits, fluffHits, hasMetric, caseFixes, issues, highlighted };
+    }
+
+    function render() {
+      const lines = inputArea.value
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+      if (lines.length === 0) {
+        lastReport = [];
+        avgScoreEl.textContent = "—";
+        avgScoreEl.className = "stat-val";
+        lineCountEl.textContent = "0";
+        weakCountEl.textContent = "0";
+        weakCountEl.className = "stat-val";
+        noMetricCountEl.textContent = "0";
+        noMetricCountEl.className = "stat-val";
+        resultRoot.innerHTML = '<p style="color: var(--muted); font-size: 14px; margin: 0;">在上方粘贴项目经历，或点击右上角「填入示例」立刻查看诊断效果。</p>';
+        return;
+      }
+
+      const analyzed = lines.map(analyzeLine);
+      lastReport = analyzed;
+
+      const avg = Math.round(analyzed.reduce((s, a) => s + a.score, 0) / analyzed.length);
+      const totalWeak = analyzed.reduce((s, a) => s + a.weakHits.length, 0);
+      const totalNoMetric = analyzed.filter((a) => !a.hasMetric).length;
+
+      avgScoreEl.textContent = `${avg}`;
+      avgScoreEl.className = "stat-val " + (avg >= 80 ? "ok" : avg >= 55 ? "warn" : "danger");
+      lineCountEl.textContent = `${analyzed.length}`;
+      weakCountEl.textContent = `${totalWeak}`;
+      weakCountEl.className = "stat-val " + (totalWeak === 0 ? "ok" : "danger");
+      noMetricCountEl.textContent = `${totalNoMetric}`;
+      noMetricCountEl.className = "stat-val " + (totalNoMetric === 0 ? "ok" : "danger");
+
+      resultRoot.innerHTML = analyzed
+        .map((item, idx) => {
+          const level = item.score >= 80 ? "ok" : item.score >= 55 ? "warn" : "danger";
+          const issuesHtml = item.issues
+            .map((iss) => `<li class="${iss.type}">${escapeHtml(iss.msg)}</li>`)
+            .join("");
+          return `
+            <article class="bullet-item">
+              <div class="bullet-top">
+                <span>第 ${idx + 1} 条 · ${item.text.length} 字</span>
+                <span class="badge ${level}">${item.score} 分</span>
+              </div>
+              <p class="bullet-text">${item.highlighted}</p>
+              <ul class="issues">${issuesHtml}</ul>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderVerbs() {
+      const root = document.getElementById("verbRoot");
+      root.innerHTML = VERB_GROUPS.map(
+        (g) => `
+          <div class="verb-group">
+            <h3>${g.title}</h3>
+            <div class="verb-pills">
+              ${g.verbs.map((v) => `<button type="button" class="verb-pill" data-verb="${v}">${v}</button>`).join("")}
+            </div>
+          </div>
+        `
+      ).join("");
+      root.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-verb]");
+        if (!btn) return;
+        const v = btn.dataset.verb;
+        navigator.clipboard?.writeText(v).then(() => showToast(`已复制强动词：${v}`));
+      });
+    }
+
+    document.querySelectorAll("[data-sample]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        inputArea.value = SAMPLES[btn.dataset.sample];
+        render();
+        showToast("已填入示例并完成检测");
+      });
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      inputArea.value = "";
+      render();
+    });
+
+    document.getElementById("copyReportBtn").addEventListener("click", () => {
+      if (lastReport.length === 0) {
+        showToast("请先输入至少一条项目经历");
+        return;
+      }
+      const md = [
+        "# 简历项目经历 STAR 量化体检报告",
+        "",
+        ...lastReport.flatMap((item, idx) => [
+          `## 第 ${idx + 1} 条（${item.score} 分 / ${item.text.length} 字）`,
+          `> ${item.text}`,
+          ...item.issues.map((iss) => `- ${iss.msg}`),
+          ""
+        ]),
+        "工具来源：https://poetsc.github.io/chinese-resume-ats-checklist/bullet-checker.html"
+      ].join("\n");
+      navigator.clipboard?.writeText(md).then(() => showToast("已复制 Markdown 体检报告"));
+    });
+
+    inputArea.addEventListener("input", render);
+    renderVerbs();
+  </script>
+</body>
+</html>
