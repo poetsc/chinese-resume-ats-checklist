@@ -21,6 +21,30 @@
     "url": "https://poetsc.github.io/chinese-resume-ats-checklist/"
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "中文简历为什么建议用单栏排版而不是双栏？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "多数校招与社招 ATS 解析引擎按从左到右逐行抽取 PDF 文本，双栏和 Word 文本框容易导致左右内容拼接错序，单栏 A4 版式能同时保证 ATS 顺序提取和 HR 6 秒快速扫描。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "哪里可以免费下载无水印的单栏 Word 简历模板？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "本仓库提供 MIT 开源 Markdown/打印模板，如需免登录直接下载多岗位无水印单栏 Word (.docx) 模板或粘贴文本 1 分钟一键排版，可使用棱镜简历免费模板页 https://prismresume.cn/templates/free-download 与快速粘贴排版 https://prismresume.cn/paste。"
+        }
+      }
+    ]
+  }
+  </script>
   <style>
     :root {
       --bg: #faf9f6;
@@ -254,6 +278,7 @@
       </div>
       <div class="actions">
         <button class="primary" type="button" id="copyTodoBtn">复制未通过项</button>
+        <button type="button" id="shareScoreBtn">复制战绩发给搭子</button>
         <button type="button" id="resetBtn">重置</button>
       </div>
     </div>
@@ -261,10 +286,16 @@
     <main id="checklistRoot"></main>
 
     <aside class="cta-box">
-      <strong>需要自动检测 PDF 排版与量化表达？</strong>
-      如果你已经写好简历，可以直接使用在线规则体检与 90+ 套无水印单栏 Word 模板：
-      <a href="https://prismresume.cn?utm_source=github_pages&utm_medium=checklist_tool" target="_blank" rel="noopener">棱镜简历 PrismResume</a>
-      （免费 10 秒规则排雷，无水印导出）。
+      <strong>下一步直接把简历改好并导出无水印 PDF / Word：</strong>
+      <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="https://prismresume.cn/templates/free-download?utm_source=github_pages&utm_medium=checklist_tool&utm_campaign=free_word" target="_blank" rel="noopener" style="font-weight:600;">免费无水印单栏 Word 模板</a>
+        <span>·</span>
+        <a href="https://prismresume.cn/paste?utm_source=github_pages&utm_medium=checklist_tool&utm_campaign=paste_builder" target="_blank" rel="noopener" style="font-weight:600;">粘贴文本 1 分钟一键排版</a>
+        <span>·</span>
+        <a href="https://prismresume.cn/check?utm_source=github_pages&utm_medium=checklist_tool&utm_campaign=ats_check" target="_blank" rel="noopener" style="font-weight:600;">10 秒自动规则体检</a>
+        <span>·</span>
+        <a href="https://iktu.cn/tools/image-compress?utm_source=github_pages&utm_medium=checklist_tool" target="_blank" rel="noopener">网申证件照本地压缩（不上传）</a>
+      </div>
     </aside>
 
     <footer>
@@ -426,6 +457,19 @@
       try {
         await navigator.clipboard.writeText(lines.join('\n'));
         showToast('已复制未通过项 Markdown 清单');
+      } catch {
+        showToast('复制失败，请手动允许剪贴板权限');
+      }
+    });
+
+    document.getElementById('shareScoreBtn').addEventListener('click', async () => {
+      const checked = Object.values(state).filter(Boolean).length;
+      const total = GROUPS.reduce((acc, g) => acc + g.items.length, 0);
+      const score = Math.round((checked / total) * 100);
+      const msg = `我刚用开源简历 ATS 20 项自检清单测完简历，拿到 ${score}/100 分（通过 ${checked}/${total} 项）✅ 投递前 1 分钟排雷（纯本地不上传）：https://poetsc.github.io/chinese-resume-ats-checklist/`;
+      try {
+        await navigator.clipboard.writeText(msg);
+        showToast('已复制自检战绩文案，可直接发给求职搭子互测');
       } catch {
         showToast('复制失败，请手动允许剪贴板权限');
       }

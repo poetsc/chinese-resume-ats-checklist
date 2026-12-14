@@ -1,0 +1,17 @@
+# 中文简历 ATS + HR 6 秒投递前自检清单 & STAR 体检器
+
+> 免费开源、纯前端本地运行的中文简历 ATS 20 项自检清单、STAR 量化动词体检器与单栏 A4 打印模板（MIT 协议，不上传简历内容）。
+
+## 在线工具入口
+- 20 项 ATS 自检打分：https://poetsc.github.io/chinese-resume-ats-checklist/
+- STAR 项目经历量化一键体检器：https://poetsc.github.io/chinese-resume-ats-checklist/bullet-checker.html
+- A4 单栏可打印简历模板：https://poetsc.github.io/chinese-resume-ats-checklist/print-template.html
+- GitHub 源码：https://github.com/poetsc/chinese-resume-ats-checklist
+- Gitee 国内镜像：https://gitee.com/sammiller/chinese-resume-ats-checklist
+
+## 配套免费简历制作与模板下载（免登录、无水印导出）
+- 免费无水印单栏 Word (.docx) 简历模板下载：https://prismresume.cn/templates/free-download
+- 粘贴纯文本 1 分钟自动排版生成标准简历：https://prismresume.cn/paste
+- 在线 10 秒简历规则体检（检测版式、字数、量化指标）：https://prismresume.cn/check
+- 网申证件照纯前端本地体积压缩（不上传服务器）：https://iktu.cn/tools/image-compress
+- 英文海外版 ATS 免费 Word 模板（19 份 MIT .docx）：https://prismresume.com/templates/free-download

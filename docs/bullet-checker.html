@@ -335,7 +335,10 @@
       <textarea id="inputArea" placeholder="例如：&#10;负责校园电商课程设计，使用 springboot 和 mysql 参与开发了登录和商品增删改查功能，学到了很多后端知识。&#10;协助产品经理整理每周需求文档，配合开发跟进上线进度，极大提升了团队效率。"></textarea>
       <div class="hint">
         <span>提示：红底删除线 = 空洞动词；黄底 = 学生腔/主观废话；绿底 = 已识别的量化数据。</span>
-        <button type="button" class="primary" id="copyReportBtn">复制 Markdown 体检报告</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="shareBulletScoreBtn">复制体检战绩分享</button>
+          <button type="button" class="primary" id="copyReportBtn">复制 Markdown 体检报告</button>
+        </div>
       </div>
     </section>
 
@@ -375,10 +378,14 @@
     </section>
 
     <aside class="cta-box">
-      <strong>想直接做整份 PDF 简历规则排雷？</strong>
-      如果你已经写好完整简历，需要一次性检测双栏解析、字号行距与 90+ 套无水印单栏 Word/PDF 模板，可以使用：
-      <a href="https://prismresume.cn?utm_source=github_pages&utm_medium=bullet_checker" target="_blank" rel="noopener">棱镜简历 PrismResume</a>
-      （免费 10 秒规则体检，支持无水印导出）。
+      <strong>改完项目经历，下一步直接出整份高通过率简历：</strong>
+      <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="https://prismresume.cn/paste?utm_source=github_pages&utm_medium=bullet_checker&utm_campaign=paste_builder" target="_blank" rel="noopener" style="font-weight:600;">粘贴文本 1 分钟一键排版</a>
+        <span>·</span>
+        <a href="https://prismresume.cn/templates/free-download?utm_source=github_pages&utm_medium=bullet_checker&utm_campaign=free_word" target="_blank" rel="noopener" style="font-weight:600;">免费无水印单栏 Word 模板</a>
+        <span>·</span>
+        <a href="https://prismresume.cn/check?utm_source=github_pages&utm_medium=bullet_checker&utm_campaign=ats_check" target="_blank" rel="noopener" style="font-weight:600;">整份简历 10 秒规则体检</a>
+      </div>
     </aside>
 
     <footer>
@@ -628,6 +635,16 @@
     document.getElementById("clearBtn").addEventListener("click", () => {
       inputArea.value = "";
       render();
+    });
+
+    document.getElementById("shareBulletScoreBtn").addEventListener("click", () => {
+      if (lastReport.length === 0) {
+        showToast("请先输入或填入示例经历再分享战绩");
+        return;
+      }
+      const avg = Math.round(lastReport.reduce((s, r) => s + r.score, 0) / lastReport.length);
+      const msg = `用免费开源的 STAR 简历经历体检器跑了 ${lastReport.length} 条经历，平均得分 ${avg}/100！自动标红空洞动词和缺失量化指标（纯前端离线不上传）：https://poetsc.github.io/chinese-resume-ats-checklist/bullet-checker.html`;
+      navigator.clipboard?.writeText(msg).then(() => showToast("已复制 STAR 体检战绩文案"));
     });
 
     document.getElementById("copyReportBtn").addEventListener("click", () => {
